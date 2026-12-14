@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PgnType 1.2 BUILD-003 R2 · Loading</title>
+<style>html,body{height:100%;margin:0;background:#080b08;color:#61ff68;font:16px monospace}body{display:grid;place-items:center}p{max-width:42rem;margin:2rem}</style>
+</head>
+<body>
+<p id="status">Loading verified PgnType 1.2 BUILD-003 R2…</p>
+<script>
+(async () => {
+  const status = document.getElementById('status');
+  const parts = await Promise.all(['r2-01.txt', 'r2-02.txt'].map(async name => {
+    const response = await fetch(name, {cache: 'no-store'});
+    if (!response.ok) throw new Error(`${name}: HTTP ${response.status}`);
+    return response.text();
+  }));
+  const html = parts.join('');
+  const bytes = new TextEncoder().encode(html);
+  if (bytes.byteLength !== 48509124) throw new Error('R2 file size mismatch');
+  const digest = await crypto.subtle.digest('SHA-256', bytes);
+  const hash = Array.from(new Uint8Array(digest), value => value.toString(16).padStart(2, '0')).join('');
+  if (hash !== '2c4b52acac3eb5b3eb3d9f5de1e6672b4b0e448f09ee337c5a41bcbe9da85e85') {
+    throw new Error('R2 SHA-256 mismatch');
+  }
+  document.open();
+  document.write(html);
+  document.close();
+})().catch(error => {
+  document.getElementById('status').textContent = 'PgnType R2 could not load: ' + error.message;
+});
+</script>
+</body>
+</html>
